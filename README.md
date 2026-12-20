@@ -4,10 +4,11 @@ Repository này chứa các game HTML tĩnh. Mỗi game được deploy thành m
 
 | Game | Thư mục output | Cloudflare Pages project |
 |---|---|---|
-| 2048 | `games/game-2048` | `mini-games-studio-2048` |
-| Bubble Words | `games/game-bubble-words` | `mini-games-studio-bubble-words` |
-| Melon Merge | `games/game-melon-merge` | `mini-games-studio-melon-merge` |
-| Sweet Fruit Garden | `games/game-sweet-fruit-garden` | `mini-games-studio-sweet-fruit-garden` |
+| 2048 | `games/number-merge` | `mini-games-studio-2048` |
+| Bubble Words | `games/bubble-words` | `mini-games-studio-bubble-words` |
+| Melon Merge | `games/melon-merge` | `mini-games-studio-melon-merge` |
+| Sweet Fruit Garden | `games/sweet-fruit-garden` | `mini-games-studio-sweet-fruit-garden` |
+| Animal Connect | `games/animal-connect` | `mini-games-studio-animal-connect` |
 
 Trang chủ `index.html` ở thư mục gốc không thuộc các game project này.
 
@@ -41,17 +42,18 @@ Cloudflare Pages cần một repository GitHub/GitLab đã có commit. Repositor
    - **Build output directory**: nhập đúng thư mục game trong bảng mapping (ví dụ `games/game-2048`).
 6. Nhấn **Save and Deploy**. Khi deployment thành công, mở URL `https://<project-name>.pages.dev` và kiểm tra game.
 
-## 3. Tạo ba project còn lại
+## 3. Tạo các project còn lại
 
-Lặp lại bước 2 ba lần, vẫn chọn cùng GitHub repository và production branch. Mỗi lần thay **Project name** và **Build output directory** theo bảng:
+Lặp lại bước 2 bốn lần, vẫn chọn cùng GitHub repository và production branch. Mỗi lần thay **Project name** và **Build output directory** theo bảng:
 
 | Project name | Build output directory |
 |---|---|
-| `mini-games-studio-bubble-words` | `games/game-bubble-words` |
-| `mini-games-studio-melon-merge` | `games/game-melon-merge` |
-| `mini-games-studio-sweet-fruit-garden` | `games/game-sweet-fruit-garden` |
+| `mini-games-studio-bubble-words` | `games/bubble-words` |
+| `mini-games-studio-melon-merge` | `games/melon-merge` |
+| `mini-games-studio-sweet-fruit-garden` | `games/sweet-fruit-garden` |
+| `mini-games-studio-animal-connect` | `games/animal-connect` |
 
-Project 2048 đã tạo ở bước 2 với output `games/game-2048`.
+Project 2048 đã tạo ở bước 2 với output `games/number-merge`.
 
 ## Cập nhật game sau này
 
@@ -61,17 +63,17 @@ Sau khi đẩy commit mới lên production branch, Cloudflare Pages sẽ tự �
 
 ```powershell
 npm install
-npm run dev:2048
 npm run dev:bubble-words
 npm run dev:melon-merge
 npm run dev:sweet-fruit-garden
+npm run dev:animal-connect
 ```
 
 Có thể deploy thủ công bằng Wrangler thay vì Git integration:
 
 ```powershell
-npm run deploy:2048
 npm run deploy:bubble-words
 npm run deploy:melon-merge
 npm run deploy:sweet-fruit-garden
+npm run deploy:animal-connect
 ```

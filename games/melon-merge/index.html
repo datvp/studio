@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dưa Hấu Vui · Melon Merge</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html{background:#f3e6c3}html,body{height:100%;overflow:hidden}
+
+body{font-family:'Baloo 2','Nunito',sans-serif;font-weight:800;color:#452617}
+#s{position:fixed;left:50%;top:50%;width:412px;height:856px}img.bg{left:-200px;top:-160px;width:812px;height:1176px}
+.a,.o,button,span.n,canvas,.bg{position:absolute}[hidden]{display:none!important}
+.bg,canvas{left:0;top:0;width:412px;height:856px}canvas{touch-action:none}
+button{border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:50px;color:#4c6b25;white-space:nowrap}
+.o{display:flex;align-items:center;justify-content:center;white-space:nowrap}html:lang(vi) .o{opacity:0}
+.red{background:linear-gradient(#f8766a,#e8483e 45%,#d63a34);color:#fff;box-shadow:inset 0 3px 0 #fff6,0 4px 0 #b8322e}
+.alt{background:#fdf1d8;border:4px solid #9fa963}
+.n{width:130px;margin-left:-65px;text-align:center;font-size:34px;line-height:40px}
+text{text-anchor:middle;stroke-linejoin:round}.w{fill:#fff7e4;stroke:#fff7e4}.r{fill:#e9493f;stroke:#e9493f;stroke-width:4px}.g{fill:#668a2d;stroke:#668a2d;stroke-width:4px}
+.card{position:absolute;left:16px;width:380px;top:210px;height:417px;border-radius:40px;background:#fdf3dc;box-shadow:0 10px 30px #0005}
+h2{position:absolute;top:24px;width:100%;text-align:center;font-size:44px;color:#e4483d}
+.card button{left:55px;width:270px;height:56px;font-size:23px}
+</style></head><body><div id="s">
+<div id="home"><img class="bg" src="assets/f44266410a9abff9.jpg">
+<svg class="a" style="left:0;top:40px" width="412" height="190"><g font-size="72"><text class="w" style="stroke-width:22px" x="207" y="92" data-i="t1"></text><text class="r" x="207" y="92" data-i="t1"></text></g><g font-size="84"><text class="w" style="stroke-width:22px" x="207" y="170" data-i="t2"></text><text class="g" x="207" y="170" data-i="t2"></text></g></svg>
+<div class="o" data-i="sub" style="left:24px;top:217px;width:364px;height:66px;transform:rotate(3deg);border-radius:30px;background:#ffd3ae;font-size:20px"></div>
+<button class="o red" data-act="start" style="left:24px;top:577px;width:360px;height:88px;font-size:38px">▶&#xFE0E;&nbsp; <span data-i="start"></span></button>
+<button class="o alt" data-act="help" style="left:48px;top:680px;width:312px;height:69px;font-size:26px">📖&nbsp; <span data-i="help"></span></button>
+<button class="alt" data-act="lang" data-i="lang" style="left:148px;top:806px;width:116px;height:34px;font-size:14px;border-width:2px"></button>
+</div>
+<div id="game" hidden><img class="bg" src="assets/026f3dc2aa4f9ee9.jpg">
+<svg class="a" style="left:0;top:8px" width="412" height="52" font-size="32"><text class="w" style="stroke-width:9px" x="202" y="39"><tspan data-i="t1"></tspan> <tspan data-i="t2"></tspan></text><text x="202" y="39" class="r" style="stroke-width:2px"><tspan data-i="t1"></tspan> <tspan class="g" style="stroke-width:2px" data-i="t2"></tspan></text></svg>
+<div class="o" data-i="score" style="left:30px;top:85px;width:90px;height:28px;background:#e3e8b9;font-size:16px;color:#3e551c"></div>
+<div class="o" data-i="best" style="left:167px;top:85px;width:90px;height:28px;background:#fdd5b3;font-size:16px"></div>
+<div class="o" data-i="next" style="left:303px;top:81px;width:89px;height:20px;background:#8b9a55;color:#fff;font-size:13px"></div>
+<span class="n" id="sc" style="left:75px;top:112px">0</span><span class="n" id="bs" style="left:212px;top:112px">0</span>
+<img class="a" id="nx" style="left:322px;top:106px;width:50px;height:56px;object-fit:contain">
+<canvas id="cv" width="824" height="1712"></canvas>
+<button id="mute" data-act="mute" aria-label="Sound" style="left:10px;top:11px;width:46px;height:46px;background:#768b45;color:#fff;border:3px solid #f6efd5;font-size:20px"></button>
+<button data-act="pause" aria-label="Pause" style="left:357px;top:11px;width:46px;height:46px;opacity:0"></button>
+</div>
+<div id="ov" class="a" hidden style="inset:0;background:#1c160ca8;box-shadow:0 0 0 2000px #1c160ca8">
+<div id="over" class="a" style="left:13px;top:210px;width:386px;height:420px"><img class="a" src="assets/bfa6e098eb60c1f1.png" style="width:386px">
+<div class="o" data-i="over" style="left:58px;top:14px;width:270px;height:78px;background:#fcf1da;font-size:44px;color:#e4483d"></div>
+<div class="o" data-i="score" style="left:60px;top:124px;width:90px;height:32px;background:#e3e8b9;font-size:17px"></div>
+<div class="o" data-i="best" style="left:236px;top:124px;width:90px;height:32px;background:#fdd5b3;font-size:17px"></div>
+<span class="n" id="fsc" style="left:105px;top:160px;font-size:46px;line-height:48px;color:#3e551c"></span><span class="n" id="fbs" style="left:281px;top:160px;font-size:46px;line-height:48px"></span>
+<button class="o red" data-act="start" style="left:35px;top:242px;width:319px;height:69px;font-size:30px">↻&nbsp; <span data-i="again"></span></button>
+<button class="o alt" data-act="home" style="left:62px;top:327px;width:264px;height:60px;font-size:25px">🏠&nbsp; <span data-i="home"></span></button></div>
+<div class="card" id="pause"><h2 data-i="paused"></h2><button class="red" data-act="resume" data-i="resume" style="top:110px"></button><button class="alt" data-act="start" data-i="again" style="top:188px"></button><button class="alt" data-act="home" data-i="home" style="top:260px"></button><button class="alt" data-act="lang" data-i="lang" style="top:332px"></button></div>
+<div class="card" id="helpbox"><h2 data-i="help"></h2><p class="a" data-i="how" style="left:24px;right:24px;top:100px;white-space:pre-line;font-size:18px"></p><button class="red" data-act="home" data-i="ok" style="top:338px"></button></div>
+</div></div>
+<script>
+const SRC=['assets/3c777dc44fbf0c29.png', 'assets/e567545460bf096e.png', 'assets/82b3d3408b82467f.png', 'assets/30c448c5417a40a0.png', 'assets/59b000180601bf0f.png', 'assets/51c6dd188f5da342.png', 'assets/32ff4cd1bd603bef.png', 'assets/269a950e49cdba44.png', 'assets/d32f359005d303a5.png'], META=[[34,73,29],[27,31,23],[129,133,104],[50,54,45],[65,74,56],[57,67,51],[158,240,145],[84,85,79],[125,150,117]];
+const IMG=SRC.map(s=>{const i=new Image;i.src=s;return i});
+const T={
+vi:{t1:'DƯA HẤU',t2:'VUI',sub:'Thả trái cây, ghép dưa hấu',start:'BẮT ĐẦU',help:'CÁCH CHƠI',score:'ĐIỂM',best:'KỶ LỤC',next:'TIẾP THEO',over:'HẾT LƯỢT',again:'CHƠI LẠI',home:'TRANG CHỦ',paused:'TẠM DỪNG',resume:'TIẾP TỤC',ok:'ĐÃ HIỂU',lang:'🌐 English',how:'1. Kéo ngón tay để ngắm, nhấc lên để thả.\n2. Hai quả giống nhau chạm vào sẽ thành quả lớn hơn.\n3. Cố ghép ra dưa hấu!\n4. Trái cây nằm trên vạch đỏ quá 2 giây là hết lượt.'},
+en:{t1:'MELON',t2:'MERGE',sub:'Drop fruits, make a watermelon',start:'START',help:'HOW TO PLAY',score:'SCORE',best:'BEST',next:'NEXT',over:'GAME OVER',again:'PLAY AGAIN',home:'HOME',paused:'PAUSED',resume:'RESUME',ok:'GOT IT',lang:'🌐 Tiếng Việt',how:'1. Drag to aim, lift to drop.\n2. Two matching fruits merge into a bigger one.\n3. Work up to the watermelon!\n4. Fruit above the red line for 2 seconds ends the game.'}};
+const $=s=>document.querySelector(s);
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let lang=load('mm_lang')==='en'?'en':'vi',best=+load('mm_best')||0;
+function setLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[lang][e.dataset.i])}
+const R=[22,28,34,41,49,58,68,80,96],W=412,FLOOR=727,L=12,RT=402,LINE=299,DY=233;
+const cv=$('#cv'),g=cv.getContext('2d');
+let F=[],fx=[],state='home',score=0,aim=206,cur=0,nxt=1,cool=0,acc=0,last=0,aiming=false;
+let AC,muted=load('mm_mute')=='1';
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!='running')AC.resume()}catch(e){}}
+function tone(f,t,d,type,v){const o=AC.createOscillator(),a=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.5,s+d*.4);a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(a).connect(AC.destination);o.start(s);o.stop(s+d)}
+function ding(n){if(muted||!AC)return;const f=620*Math.pow(.92,n);tone(f,0,.14,'sine',.3);tone(f*2,.07,.22,'triangle',.18);if(n>=8)[523,659,784,1047].forEach((q,i)=>tone(q,.2+i*.11,.3,'triangle',.2))}
+addEventListener('pointerup',audio);addEventListener('touchend',audio);
+function fruit(l,x,y,r,a=0){const[cx,cy,br]=META[l],k=r/br,i=IMG[l];g.save();g.translate(x,y);g.rotate(a);g.drawImage(i,-cx*k,-cy*k,i.width*k,i.height*k);g.restore()}
+const rnd=()=>[0,0,0,0,1,1,1,2,2,3][Math.random()*10|0];
+const make=(x,y,l)=>({x,y,px:x,py:y,l,r:R[l],a:0,age:0,over:0});
+function hud(){$('#sc').textContent=score;if(score>best){best=score;keep('mm_best',best)}$('#bs').textContent=best}
+function show(s){state=s;const h=s=='home'||s=='help';document.documentElement.style.background=h?'#f3e6c3':'#e5e2b1';$('#home').hidden=!h;$('#game').hidden=h;$('#ov').hidden=s=='home'||s=='play';
+for(const[id,n]of[['over','over'],['pause','pause'],['helpbox','help']])$('#'+id).hidden=s!=n}
+function start(){F=[];fx=[];score=0;cur=rnd();nxt=rnd();aim=206;cool=0;aiming=false;hud();$('#nx').src=SRC[nxt];show('play')}
+const clamp=(x,r)=>Math.max(L+r,Math.min(RT-r,x));
+function drop(){if(cool>0)return;F.push(make(clamp(aim,R[cur])+Math.random()*.4-.2,DY,cur));cur=nxt;nxt=rnd();cool=.5;$('#nx').src=SRC[nxt]}
+function step(dt){
+const h=dt/3;cool-=dt;
+for(let s=0;s<3;s++){
+for(const f of F){const vx=(f.x-f.px)*.996,vy=(f.y-f.py)*.996;f.px=f.x;f.py=f.y;f.x+=Math.max(-6,Math.min(6,vx));f.y+=Math.max(-6,Math.min(6,vy))+1500*h*h;f.a=Math.max(-.22,Math.min(.22,f.a*.995+vx/f.r*.3))}
+for(let k=0;k<4;k++){const born=[];
+for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const a=F[i],b=F[j];if(a.dead||b.dead)continue;
+const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r;
+if(a.l==b.l&&d<m+1){a.dead=b.dead=true;const x=(a.x+b.x)/2,y=(a.y+b.y)/2,n=a.l+1,p=n<9?n*(n+1)/2:100;score+=p;ding(n);fx.push({x,y,p,t:1});if(n<9)born.push(make(x,y,n));hud()}
+else if(d<m){const q=Math.min(m-d,2.5)/d*.8,w=b.r*b.r/(a.r*a.r+b.r*b.r);a.x-=dx*q*w;a.y-=dy*q*w;b.x+=dx*q*(1-w);b.y+=dy*q*(1-w)}}
+F=F.filter(f=>!f.dead).concat(born);
+for(const f of F){f.x=clamp(f.x,f.r);if(f.y>FLOOR-f.r){f.y=FLOOR-f.r;f.px+=(f.x-f.px)*.05}}}}
+for(const f of F){f.age+=dt;f.over=f.age>1.2&&f.y-f.r<LINE?f.over+dt:0;
+if(f.over>2){hud();$('#fsc').textContent=score;$('#fbs').textContent=best;show('over');break}}}
+const rr=(x,y,w,h,r,fill,line,lw=3)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=lw;g.stroke()}};
+const seg=(x1,y1,x2,y2,c,w,d=[])=>{g.setLineDash(d);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])};
+function draw(dt){
+g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,412,856);
+if(F.some(f=>f.over>0))seg(14,LINE,398,LINE,'#e93a2c',7,[14,10]);
+const r=R[cur],x=clamp(aim,r);
+if(cool<=0)seg(x,DY+r+8,x,FLOOR-8,'#93a862',4,[1,11]);
+for(const f of F)fruit(f.l,f.x,f.y,f.r,f.a);
+if(cool<=0)fruit(cur,x,DY,r);
+g.textAlign='center';g.font='800 26px "Baloo 2",sans-serif';
+for(const e of fx){e.t-=dt;g.globalAlpha=Math.max(e.t,0);g.fillStyle='#e9493f';g.fillText('+'+e.p,e.x,e.y-40*(1-e.t))}
+g.globalAlpha=1;fx=fx.filter(e=>e.t>0)}
+function loop(t){const d=Math.min((t-last)/1000||0,.05);last=t;
+if(state=='play'){acc+=d;while(acc>=1/60&&state=='play'){step(1/60);acc-=1/60}}
+if(!$('#game').hidden)draw(state=='play'?d:0);requestAnimationFrame(loop)}
+const point=e=>{const b=cv.getBoundingClientRect();aim=(e.clientX-b.left)/b.width*W};
+cv.onpointerdown=e=>{aiming=true;cv.setPointerCapture(e.pointerId);point(e)};
+cv.onpointermove=e=>{if(aiming||e.pointerType=='mouse')point(e)};
+cv.onpointerup=e=>{if(aiming&&state=='play'){point(e);drop()}aiming=false};
+cv.onpointercancel=()=>aiming=false;
+document.onclick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+if(a=='start')start();else if(a=='lang'){lang=lang=='vi'?'en':'vi';keep('mm_lang',lang);setLang()}else if(a=='mute'){muted=!muted;keep('mm_mute',muted?'1':'0');$('#mute').textContent=muted?'🔇':'🔊';audio();ding(1)}else show(a=='resume'?'play':a)};
+document.onvisibilitychange=()=>{if(document.hidden&&state=='play')show('pause')};
+function fit(){$('#s').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/412,innerHeight/830)})`}
+onresize=fit;fit();$('#mute').textContent=muted?'🔇':'🔊';setLang();hud();requestAnimationFrame(loop);
+</script></body></html>

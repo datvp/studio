@@ -1,15 +1,17 @@
 {
-  "name": "mini-games-studio",
+  "name": "studio",
   "private": true,
   "scripts": {
-    "dev:2048": "wrangler pages dev games/game-2048",
-    "dev:bubble-words": "wrangler pages dev games/game-bubble-words",
-    "dev:sweet-fruit-garden": "wrangler pages dev games/game-sweet-fruit-garden",
-    "dev:melon-merge": "wrangler pages dev games/game-melon-merge",
-    "deploy:2048": "wrangler pages deploy games/game-2048 --project-name=mini-games-studio-2048",
-    "deploy:bubble-words": "wrangler pages deploy games/game-bubble-words --project-name=mini-games-studio-bubble-words",
-    "deploy:sweet-fruit-garden": "wrangler pages deploy games/game-sweet-fruit-garden --project-name=mini-games-studio-sweet-fruit-garden",
-    "deploy:melon-merge": "wrangler pages deploy games/game-melon-merge --project-name=mini-games-studio-melon-merge"
+    "dev:number-merge": "wrangler pages dev games/number-merge",
+    "dev:bubble-words": "wrangler pages dev games/bubble-words",
+    "dev:sweet-fruit-garden": "wrangler pages dev games/sweet-fruit-garden",
+    "dev:melon-merge": "wrangler pages dev games/melon-merge",
+    "dev:animal-connect": "wrangler pages dev games/animal-connect",
+    "deploy:number-merge": "wrangler pages deploy games/number-merge --project-name=mini-games-studio-2048",
+    "deploy:bubble-words": "wrangler pages deploy games/bubble-words --project-name=mini-games-studio-bubble-words",
+    "deploy:sweet-fruit-garden": "wrangler pages deploy games/sweet-fruit-garden --project-name=mini-games-studio-sweet-fruit-garden",
+    "deploy:melon-merge": "wrangler pages deploy games/melon-merge --project-name=mini-games-studio-melon-merge",
+    "deploy:animal-connect": "wrangler pages deploy games/animal-connect --project-name=mini-games-studio-animal-connect"
   },
   "devDependencies": {
     "wrangler": "^4"
