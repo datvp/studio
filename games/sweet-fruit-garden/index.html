@@ -142,8 +142,8 @@ const K=(r,c)=>B[r]&&B[r][c]?B[r][c].k:-1;
 const pos=(t,y=t.r)=>t.el.style.transform=`translate(${t.c*PX}px,${y*PY}px)`;
 const tc=t=>[OX+t.c*PX+37,OY+t.r*PY+37];
 function show(id){scr=id;document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==id));if(mus&&mt&&cur()!=pl)music()}
-function fit(){sc=Math.min(innerWidth/498,innerHeight/1024);app.style.transform=`scale(${sc})`}
-addEventListener('resize',fit);fit();
+function fit(){const cs=getComputedStyle(document.body),w=document.body.clientWidth,h=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);sc=Math.min(w/498,h/1024);app.style.transform=`scale(${sc})`}
+addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 function tone(f,d,v,ty){try{ac=ac||new AudioContext();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0005,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const beep=n=>sfx&&tone(400+Math.min(n,6)*90,.22,.08);
 const TR=[{n:['Vườn Xuân','Spring Garden'],ms:380,mel:[523,587,659,784,880,784,659,587],v:.028},
