@@ -1,0 +1,1 @@
+{"name":"Animal Connect","short_name":"Animal Connect","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#c8f1ff","theme_color":"#c8f1ff","icons":[{"src":"./app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"./app-icon.svg","sizes":"any","type":"image/svg+xml"}]}
