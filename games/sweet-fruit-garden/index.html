@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="Fruit Match">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#7ec8ff">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./fruit-match-icon.svg">
@@ -16,12 +17,12 @@
 :root[data-theme=dark]{--bg:#17222e}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{margin:0;height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden;font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink)}
+body{margin:0;width:100%;height:100%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow:hidden;font-family:'Baloo 2','Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink)}
 button{font-family:inherit;cursor:pointer}
 #app{position:relative;flex:none;width:498px;height:1024px;border-radius:40px;overflow:hidden;background:#7ec8ff;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .scr{position:absolute;inset:0;display:none}.scr.on{display:block}
 .scr>img{position:absolute;left:0;top:0;display:block;width:498px;pointer-events:none}
-@media(max-width:540px){body{background:#7ec8ff}#app{border-radius:24px;box-shadow:none}}
+@media(max-width:540px){html,body{width:100%;height:100%;height:100dvh}body{background:#7ec8ff}#app{border-radius:0;box-shadow:none}}
 #win.on{animation:winIn .5s ease-out}
 .hit{position:absolute;border:0;background:transparent;border-radius:26px}
 .hit:active{background:rgba(255,255,255,.25)}.hit.off{background:rgba(70,35,10,.55)}
@@ -148,7 +149,7 @@ const K=(r,c)=>B[r]&&B[r][c]?B[r][c].k:-1;
 const pos=(t,y=t.r)=>t.el.style.transform=`translate(${t.c*PX}px,${y*PY}px)`;
 const tc=t=>[OX+t.c*PX+37,OY+t.r*PY+37];
 function show(id){scr=id;document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id==id));if(mus&&mt&&cur()!=pl)music()}
-function fit(){const cs=getComputedStyle(document.body),w=document.body.clientWidth,h=document.body.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);sc=Math.min(w/498,h/1024);app.style.transform=`scale(${sc})`}
+function fit(){const vv=window.visualViewport,w=vv?vv.width:document.documentElement.clientWidth,h=vv?vv.height:document.documentElement.clientHeight;sc=Math.max(w/498,h/1024);app.style.transform=`scale(${sc})`}
 addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 function tone(f,d,v,ty){try{ac=ac||new AudioContext();if(ac.state=='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0005,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const beep=n=>sfx&&tone(400+Math.min(n,6)*90,.22,.08);
