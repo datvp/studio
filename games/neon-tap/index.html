@@ -1,1 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Neon Tap</title>
+  <!-- Google Fonts: Orbitron & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #070416;
+      --bg-mid: #130833;
+      --neon-primary: #00f0ff;
+      --neon-secondary: #ff2e93;
+      --neon-accent: #a239ff;
+      --neon-gold: #ffd700;
+      --neon-green: #39ff14;
+      --neon-red: #ff2a4b;
+      --grid-color: rgba(0, 240, 255, 0.28);
+      --glass-bg: rgba(16, 12, 42, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.16);
+    }
 
+    /* Theme Overrides */
+    body.theme-synthwave {
+      --bg-deep: #14051f;
+      --bg-mid: #2b0a3d;
+      --neon-primary: #ff7b00;
+      --neon-secondary: #ff2e93;
+      --neon-accent: #ffe600;
+      --grid-color: rgba(255, 46, 147, 0.34);
+    }
+
+    body.theme-matrix {
+      --bg-deep: #030d06;
+      --bg-mid: #082410;
+      --neon-primary: #39ff14;
+      --neon-secondary: #00f0ff;
+      --neon-accent: #00b359;
+      --grid-color: rgba(57, 255, 20, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #04020a;
+      font-family: 'Outfit', system-ui, sans-serif;
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* App Shell - Mobile First with Safe Area */
+    #app-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 430px;
+      background: radial-gradient(circle at 50% 10%, var(--bg-mid) 0%, var(--bg-deep) 68%, #03020a 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.14), 0 0 90px rgba(162, 57, 255, 0.2);
+      transition: background 0.4s ease;
+    }
+
+    @media (min-width: 500px) {
+      #app-frame {
+        height: min(94vh, 840px);
+        border-radius: 32px;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* Fever Mode Aura */
+    #app-frame.fever-active {
+      box-shadow: 0 0 45px rgba(255, 215, 0, 0.5), inset 0 0 38px rgba(255, 165, 0, 0.28);
+    }
+
+    /* Background Canvas (Stars + 3D Synthwave Grid) */
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* VFX Canvas Overlay (Particles, Shockwaves, Floating Text) */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Screen Flash Vignette */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 45;
+      transition: opacity 0.18s ease-out;
+    }
+
+    /* Screen Shake */
+    .shake {
+      animation: shakeAnim 0.25s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 0, 0); }
+      20%, 80% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-card-glow {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Screens */
+    .screen {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+      animation: screenIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Buttons */
+    .tap-btn {
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .tap-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Logo Glow */
+    .neon-title-text {
+      text-shadow: 0 0 14px var(--neon-primary), 0 0 28px rgba(0, 240, 255, 0.55);
+    }
+    .neon-sub-text {
+      text-shadow: 0 0 14px var(--neon-secondary), 0 0 26px rgba(255, 46, 147, 0.6);
+    }
+
+    /* Fever Meter */
+    .fever-bar-fill {
+      background: linear-gradient(90deg, #ff7b00, #ffd700, #fff59d);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
+      transition: width 0.2s ease-out;
+    }
+
+    /* Reaction Circles */
+    .reaction-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      transform: translate(-50%, -50%) scale(1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .reaction-circle:active {
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    /* Light Sequence Pads */
+    .seq-pad {
+      aspect-ratio: 1;
+      border-radius: 22px;
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: brightness(0.68);
+      transition: transform 0.08s ease, filter 0.1s ease, box-shadow 0.1s ease;
+    }
+    .seq-pad.lit, .seq-pad:active {
+      filter: brightness(1.45);
+      transform: scale(0.94);
+    }
+
+    /* Neon Rush Tiles */
+    .rush-tile {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(25, 18, 56, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+    .rush-tile:active {
+      transform: scale(0.9);
+    }
+    .rush-tile.target {
+      background: radial-gradient(circle at 35% 30%, #9eff87, #16c930 72%, #076e16);
+      border-color: #d9ffd4;
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.8), inset 0 0 10px rgba(255,255,255,0.45);
+    }
+    .rush-tile.danger {
+      background: radial-gradient(circle at 35% 30%, #ff8599, #ff1c3e 72%, #8f0016);
+      border-color: #ffd6dd;
+      box-shadow: 0 0 20px rgba(255, 42, 75, 0.8), inset 0 0 10px rgba(255,255,255,0.4);
+    }
+
+    /* Rhythm Stage */
+    .rhythm-eq-bar {
+      width: 6px;
+      border-radius: 999px;
+      transition: height 0.08s ease;
+    }
+    .rhythm-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 6px solid #00f0ff;
+      pointer-events: none;
+    }
+    .rhythm-fall-note {
+      position: absolute;
+      width: 36px;
+      height: 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 2, 14, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.active {
+      display: flex;
+      animation: screenIn 0.2s ease;
+    }
+
+    /* Custom Toggle */
+    .toggle-track {
+      width: 52px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .toggle-track.on {
+      background: linear-gradient(90deg, #00f0ff, #39ff14);
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.55);
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(24px);
+    }
+
+    /* Subtle scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="app-frame">
+    <!-- Background Starfield + Pulsing 3D Synthwave Grid -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Screen Flash Overlay -->
+    <div id="flash-overlay"></div>
+    <!-- Foreground VFX Canvas (Particles, Shockwaves, Floating Text) -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- ================= 1. MAIN MENU & DAILY QUEST ================= -->
+    <section id="screen-home" class="screen active justify-between">
+      <!-- Top Logo Header -->
+      <div class="flex flex-col items-center pt-1">
+        <svg class="w-10 h-7 mb-[-6px] drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]" viewBox="0 0 64 44" fill="none">
+          <path d="M6 36L4 11L20 21L32 4L44 21L60 11L58 36H6Z" fill="url(#crownG)" stroke="#FFF7B8" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="32" cy="26" r="4" fill="#FF2E93"/>
+          <defs>
+            <linearGradient id="crownG" x1="32" y1="4" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFF275"/><stop offset="1" stop-color="#FF9900"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1 class="font-display text-4xl font-black tracking-wider neon-title-text leading-none" style="color: var(--neon-primary);">NEON</h1>
+        <h2 class="font-display text-3xl font-black tracking-widest neon-sub-text leading-tight" style="color: var(--neon-secondary);">TAP</h2>
+      </div>
+
+      <!-- Player Profile & XP Bar -->
+      <div class="glass-card rounded-2xl p-3 flex items-center gap-3 mt-2">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-bold shrink-0"
+             style="background: linear-gradient(135deg, var(--neon-primary), var(--neon-accent)); box-shadow: 0 0 14px rgba(0,240,255,0.4);">
+          ⚡
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span class="text-white">Player Lv.<span id="ui-player-lv">1</span></span>
+            <span class="text-yellow-300 flex items-center gap-1">⭐ <span id="ui-stars">0</span></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="ui-xp-bar" class="h-full rounded-full transition-all duration-300"
+                 style="width: 25%; background: linear-gradient(90deg, var(--neon-primary), var(--neon-secondary));"></div>
+          </div>
+          <div class="text-[10px] text-white/60 mt-0.5 flex justify-between">
+            <span>XP: <span id="ui-xp-text">0/100</span></span>
+            <span id="ui-theme-badge" class="uppercase tracking-wider text-cyan-300">Cyberpunk</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Challenge Card -->
+      <button id="btn-daily" class="tap-btn glass-card-glow rounded-2xl p-3 flex items-center justify-between text-left w-full my-2"
+              style="border-color: rgba(255, 215, 0, 0.55);">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xl">
+            🏆
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daily Challenge</div>
+            <div class="text-sm font-bold text-white">1-Life Survival</div>
+            <div class="text-[11px] text-white/70">Reward: <span class="text-yellow-300 font-bold">+50 ⭐</span></div>
+          </div>
+        </div>
+        <span id="daily-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200">
+          PLAY
+        </span>
+      </button>
+
+      <!-- 2x2 Mode Cards Grid -->
+      <div class="grid grid-cols-2 gap-2.5 flex-1 content-center my-1">
+        <button class="mode-card tap-btn glass-card rounded-2xl p-3 text-left flex flex-col justify-between h-[112px]"
+                data-mode="reaction" style="border-color: rgba(0, 240, 255, 0.45);">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-lg">🎯</div>
+          <div>
+            <div class="font-display text-xs font-bold tracking-wide text-white">Color Reaction</div>
+            <div class="text-[11px] text-cyan-300 font-semibold mt-0.5">Lv.<span id="lv-reaction">1</span> • Best <span id="best-reaction">0</span></div>
+          </div>
+        </button>
+
+        <button class="mode-card tap-btn glass-card rounded-2xl p-3 text-left flex flex-col justify-between h-[112px]"
+                data-mode="sequence" style="border-color: rgba(57, 255, 20, 0.45);">
+          <div class="w-9 h-9 rounded-lg bg-lime-500/20 border border-lime-400/50 flex items-center justify-center text-lg">🧩</div>
+          <div>
+            <div class="font-display text-xs font-bold tracking-wide text-white">Light Sequence</div>
+            <div class="text-[11px] text-lime-300 font-semibold mt-0.5">Lv.<span id="lv-sequence">1</span> • Best <span id="best-sequence">0</span></div>
+          </div>
+        </button>
+
+        <button class="mode-card tap-btn glass-card rounded-2xl p-3 text-left flex flex-col justify-between h-[112px]"
+                data-mode="rush" style="border-color: rgba(162, 57, 255, 0.45);">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/20 border border-purple-400/50 flex items-center justify-center text-lg">⚡</div>
+          <div>
+            <div class="font-display text-xs font-bold tracking-wide text-white">Neon Rush</div>
+            <div class="text-[11px] text-purple-300 font-semibold mt-0.5">Lv.<span id="lv-rush">1</span> • Best <span id="best-rush">0</span></div>
+          </div>
+        </button>
+
+        <button class="mode-card tap-btn glass-card rounded-2xl p-3 text-left flex flex-col justify-between h-[112px]"
+                data-mode="rhythm" style="border-color: rgba(255, 46, 147, 0.45);">
+          <div class="w-9 h-9 rounded-lg bg-pink-500/20 border border-pink-400/50 flex items-center justify-center text-lg">🎵</div>
+          <div>
+            <div class="font-display text-xs font-bold tracking-wide text-white">Color Rhythm</div>
+            <div class="text-[11px] text-pink-300 font-semibold mt-0.5">Lv.<span id="lv-rhythm">1</span> • Best <span id="best-rhythm">0</span></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 mt-2">
+        <button id="btn-nav-shop" class="tap-btn relative rounded-xl py-2 flex flex-col items-center gap-0.5 hover:bg-white/10">
+          <span class="text-lg">🛒</span>
+          <span class="text-[11px] font-bold text-white/90">Shop</span>
+          <span id="shop-badge" class="absolute top-1 right-4 w-2.5 h-2.5 rounded-full bg-pink-500 shadow-[0_0_8px_#ff2e93]"></span>
+        </button>
+        <button id="btn-nav-scores" class="tap-btn rounded-xl py-2 flex flex-col items-center gap-0.5 hover:bg-white/10">
+          <span class="text-lg">🏆</span>
+          <span class="text-[11px] font-bold text-white/90">High Scores</span>
+        </button>
+        <button id="btn-nav-settings" class="tap-btn rounded-xl py-2 flex flex-col items-center gap-0.5 hover:bg-white/10">
+          <span class="text-lg">⚙️</span>
+          <span class="text-[11px] font-bold text-white/90">Settings</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ================= 2. GAMEPLAY SCREEN ================= -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <button id="btn-pause" class="tap-btn w-10 h-10 rounded-xl glass-card flex items-center justify-center text-base font-bold shrink-0" aria-label="Pause">
+          ⏸
+        </button>
+
+        <div class="flex-1 glass-card rounded-xl px-3 py-1.5 flex items-center justify-between">
+          <div class="text-center">
+            <div class="text-[9px] uppercase tracking-wider text-white/60 font-bold">Score</div>
+            <div id="hud-score" class="font-display text-lg font-extrabold leading-tight text-white">0</div>
+          </div>
+          <div class="text-center">
+            <div id="hud-mid-label" class="text-[9px] uppercase tracking-wider text-white/60 font-bold">Time</div>
+            <div id="hud-mid-val" class="font-display text-lg font-extrabold leading-tight text-cyan-300">45s</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[9px] uppercase tracking-wider text-white/60 font-bold">Combo</div>
+            <div id="hud-combo" class="font-display text-lg font-extrabold leading-tight text-white">x0</div>
+          </div>
+        </div>
+
+        <div id="hud-lives" class="flex items-center gap-0.5 text-lg shrink-0"></div>
+      </div>
+
+      <!-- Fever x2 Meter -->
+      <div id="fever-container" class="mb-2">
+        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider mb-1 px-0.5">
+          <span id="fever-label" class="text-amber-300">Fever Meter</span>
+          <span id="active-buff-label" class="text-cyan-300"></span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10">
+          <div id="fever-bar" class="fever-bar-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Target Prompt Banner -->
+      <div id="instruction-banner" class="glass-card rounded-xl px-3 py-2 text-center text-sm font-bold flex items-center justify-center gap-2 min-h-[44px] mb-2">
+        Tap the target!
+      </div>
+
+      <!-- Interactive Play Area -->
+      <div id="play-area" class="relative flex-1 w-full flex flex-col items-center justify-center overflow-hidden"></div>
+
+      <!-- Bottom Power-Up Dock (Shown in Reaction & Rush) -->
+      <div id="powerup-dock" class="grid grid-cols-3 gap-2 mt-2">
+        <button id="pu-slowmo" class="tap-btn glass-card rounded-xl py-2 px-1 flex flex-col items-center justify-center border border-cyan-400/35">
+          <div class="flex items-center gap-1 text-xs font-bold text-cyan-300">
+            <span>⏱</span> Slow-Mo
+          </div>
+          <div class="text-[10px] text-white/70">x<span id="pu-slowmo-count">2</span></div>
+        </button>
+        <button id="pu-shield" class="tap-btn glass-card rounded-xl py-2 px-1 flex flex-col items-center justify-center border border-purple-400/35">
+          <div class="flex items-center gap-1 text-xs font-bold text-purple-300">
+            <span>🛡</span> Shield
+          </div>
+          <div class="text-[10px] text-white/70">x<span id="pu-shield-count">2</span></div>
+        </button>
+        <button id="pu-double" class="tap-btn glass-card rounded-xl py-2 px-1 flex flex-col items-center justify-center border border-amber-400/35">
+          <div class="flex items-center gap-1 text-xs font-bold text-amber-300">
+            <span>✨</span> 2x Score
+          </div>
+          <div class="text-[10px] text-white/70">x<span id="pu-double-count">2</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 3. LEVEL COMPLETE / RESULTS ================= -->
+    <section id="screen-complete" class="screen justify-center items-center text-center gap-3">
+      <!-- 3 Animated Stars -->
+      <div id="complete-stars" class="flex items-end justify-center gap-2">
+        <svg class="w-12 h-12 transition-all duration-300" viewBox="0 0 24 24" fill="url(#sGrad)"><defs><linearGradient id="sGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF58C"/><stop offset="1" stop-color="#FF9900"/></linearGradient></defs><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="w-16 h-16 -translate-y-2 transition-all duration-300" viewBox="0 0 24 24" fill="url(#sGrad)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="w-12 h-12 transition-all duration-300" viewBox="0 0 24 24" fill="url(#sGrad)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+
+      <h2 id="res-title" class="font-display text-2xl font-black tracking-wide text-amber-300">LEVEL COMPLETE!</h2>
+      <div id="res-new-best" class="hidden px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-500/30 border border-pink-400 text-pink-200 shadow-[0_0_12px_#ff2e93]">
+        👑 NEW BEST!
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 w-full">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-white/60">Final Score</div>
+        <div id="res-score" class="font-display text-5xl font-black text-white my-1" style="text-shadow: 0 0 18px var(--neon-primary);">0</div>
+        <div class="flex items-center justify-center gap-4 text-xs font-bold mt-2 pt-2 border-t border-white/10">
+          <span class="text-yellow-300">+<span id="res-stars-earned">0</span> ⭐</span>
+          <span class="text-cyan-300">+<span id="res-xp-earned">0</span> XP</span>
+          <span class="text-lime-300"><span id="res-accuracy">100</span>% Acc</span>
+          <span class="text-pink-300">x<span id="res-combo">0</span> Max</span>
+        </div>
+      </div>
+
+      <!-- Quick Shop Access Card -->
+      <button id="btn-res-shop" class="tap-btn glass-card rounded-xl px-4 py-2.5 w-full flex items-center justify-between border border-cyan-400/30">
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span>🛒</span>
+          <span>Upgrade Power-Ups & Unlock Themes</span>
+        </div>
+        <span class="text-cyan-300 text-sm font-bold">›</span>
+      </button>
+
+      <div class="w-full flex flex-col gap-2.5 mt-1">
+        <button id="btn-res-next" class="tap-btn font-display w-full py-3 rounded-xl font-bold text-sm tracking-wider text-black"
+                style="background: linear-gradient(90deg, #39ff14, #00f0ff); box-shadow: 0 0 20px rgba(0,240,255,0.45);">
+          ▶ NEXT LEVEL
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-res-replay" class="tap-btn glass-card py-2.5 rounded-xl font-bold text-sm border border-white/25">↻ Replay</button>
+          <button id="btn-res-home" class="tap-btn glass-card py-2.5 rounded-xl font-bold text-sm border border-white/25">🏠 Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Pause Modal -->
+    <div id="modal-pause" class="modal-backdrop">
+      <div class="glass-card rounded-3xl p-6 w-full max-w-[320px] text-center border border-cyan-400/40">
+        <h3 class="font-display text-2xl font-bold mb-5 text-cyan-300">PAUSED</h3>
+        <div class="flex flex-col gap-3">
+          <button id="btn-pause-resume" class="tap-btn py-3 rounded-xl font-bold text-black bg-gradient-to-r from-lime-400 to-cyan-400">▶ Resume</button>
+          <button id="btn-pause-restart" class="tap-btn py-3 rounded-xl font-bold glass-card border border-white/25">↻ Restart</button>
+          <button id="btn-pause-home" class="tap-btn py-3 rounded-xl font-bold glass-card border border-white/25">🏠 Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Modal -->
+    <div id="modal-shop" class="modal-backdrop">
+      <div class="glass-card rounded-3xl p-5 w-full max-w-[360px] max-h-[86vh] flex flex-col border border-purple-400/40">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display text-xl font-bold text-white">🛒 Neon Shop</h3>
+          <span class="px-2.5 py-1 rounded-full bg-yellow-500/20 border border-yellow-400/50 text-xs font-bold text-yellow-300">
+            ⭐ <span id="shop-stars">0</span>
+          </span>
+        </div>
+
+        <div class="overflow-y-auto no-scrollbar flex-1 space-y-4 pr-0.5">
+          <!-- Themes -->
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/60 mb-2">Visual Themes</div>
+            <div id="shop-themes-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Power-ups -->
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/60 mb-2">Power-Up Charges (+1)</div>
+            <div class="space-y-2" id="shop-powerups-list"></div>
+          </div>
+        </div>
+
+        <button id="btn-shop-close" class="tap-btn mt-4 w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600">
+          Done
+        </button>
+      </div>
+    </div>
+
+    <!-- High Scores Modal -->
+    <div id="modal-scores" class="modal-backdrop">
+      <div class="glass-card rounded-3xl p-5 w-full max-w-[360px] max-h-[84vh] flex flex-col border border-amber-400/40">
+        <h3 class="font-display text-xl font-bold text-center text-amber-300 mb-3">🏆 High Scores</h3>
+        <div id="scores-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar mb-3">
+          <button class="score-tab px-3 py-1 rounded-full text-xs font-bold bg-cyan-500 text-black shrink-0" data-filter="all">All</button>
+          <button class="score-tab px-3 py-1 rounded-full text-xs font-bold glass-card shrink-0" data-filter="reaction">Reaction</button>
+          <button class="score-tab px-3 py-1 rounded-full text-xs font-bold glass-card shrink-0" data-filter="sequence">Sequence</button>
+          <button class="score-tab px-3 py-1 rounded-full text-xs font-bold glass-card shrink-0" data-filter="rush">Rush</button>
+          <button class="score-tab px-3 py-1 rounded-full text-xs font-bold glass-card shrink-0" data-filter="rhythm">Rhythm</button>
+        </div>
+        <div id="scores-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2 min-h-[160px]"></div>
+        <button id="btn-scores-close" class="tap-btn mt-4 w-full py-2.5 rounded-xl font-bold glass-card border border-white/25">Close</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop">
+      <div class="glass-card rounded-3xl p-5 w-full max-w-[340px] border border-cyan-400/40">
+        <h3 class="font-display text-xl font-bold text-center text-white mb-4">⚙️ Settings</h3>
+        <div class="space-y-3">
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between">
+            <span class="text-sm font-bold">🔊 Sound Effects</span>
+            <div id="toggle-sound" class="toggle-track on"><div class="toggle-thumb"></div></div>
+          </div>
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between">
+            <span class="text-sm font-bold">📳 Vibration</span>
+            <div id="toggle-vibrate" class="toggle-track on"><div class="toggle-thumb"></div></div>
+          </div>
+          <div class="glass-card rounded-xl px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold">👁 Colorblind Symbols</div>
+              <div class="text-[10px] text-white/60">▲ Red • ■ Blue • ● Green • ★ Yellow • ◆ Purple</div>
+            </div>
+            <div id="toggle-colorblind" class="toggle-track on"><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
+        <button id="btn-reset-data" class="tap-btn mt-4 w-full py-2 rounded-xl text-xs font-bold text-red-300 border border-red-500/40 bg-red-500/15">
+          Reset Saved Progress
+        </button>
+        <button id="btn-settings-close" class="tap-btn mt-3 w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-cyan-500 to-blue-600">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================================
+       COLORS & COLORBLIND GEOMETRIC SYMBOLS
+    ================================================================ */
+    const COLOR_MAP = {
+      red:    { id: 'red',    name: 'RED',    hex: '#ff2a4b', glow: 'rgba(255,42,75,0.85)',  sym: '▲' },
+      blue:   { id: 'blue',   name: 'BLUE',   hex: '#00c3ff', glow: 'rgba(0,195,255,0.85)',  sym: '■' },
+      green:  { id: 'green',  name: 'GREEN',  hex: '#39ff14', glow: 'rgba(57,255,20,0.85)',  sym: '●' },
+      yellow: { id: 'yellow', name: 'YELLOW', hex: '#ffd700', glow: 'rgba(255,215,0,0.85)',  sym: '★' },
+      purple: { id: 'purple', name: 'PURPLE', hex: '#b53dff', glow: 'rgba(181,61,255,0.85)', sym: '◆' }
+    };
+    const COLOR_LIST = Object.values(COLOR_MAP);
+
+    const THEMES = [
+      { id: 'cyberpunk', name: 'Cyberpunk Neon', cost: 0,   cls: '',                preview: 'linear-gradient(135deg,#00f0ff,#ff2e93)' },
+      { id: 'synthwave', name: 'Synthwave Retro', cost: 500, cls: 'theme-synthwave', preview: 'linear-gradient(135deg,#ff7b00,#ff2e93)' },
+      { id: 'matrix',    name: 'Toxic Matrix',    cost: 300, cls: 'theme-matrix',    preview: 'linear-gradient(135deg,#39ff14,#00f0ff)' }
+    ];
+
+    /* ================================================================
+       LOCAL STORAGE PERSISTENCE
+    ================================================================ */
+    const SAVE_KEY = 'neon_tap_v2_save';
+    const DEFAULT_SAVE = {
+      stars: 120,
+      xp: 0,
+      playerLv: 1,
+      theme: 'cyberpunk',
+      unlockedThemes: ['cyberpunk'],
+      powerups: { slowmo: 2, shield: 2, double: 2 },
+      sound: true,
+      vibrate: true,
+      colorblind: true,
+      dailyCompletedDate: '',
+      best: { reaction: 0, sequence: 0, rush: 0, rhythm: 0 },
+      levels: { reaction: 1, sequence: 1, rush: 1, rhythm: 1 },
+      scores: [
+        { name: 'NeonAce', mode: 'reaction', score: 420 },
+        { name: 'CyberBeat', mode: 'rhythm', score: 360 },
+        { name: 'PulseX', mode: 'rush', score: 310 }
+      ]
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        const p = JSON.parse(raw);
+        return {
+          ...DEFAULT_SAVE,
+          ...p,
+          powerups: { ...DEFAULT_SAVE.powerups, ...(p.powerups || {}) },
+          best: { ...DEFAULT_SAVE.best, ...(p.best || {}) },
+          levels: { ...DEFAULT_SAVE.levels, ...(p.levels || {}) }
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      }
+    }
+
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    }
+
+    const save = loadSave();
+
+    function applyTheme(themeId) {
+      document.body.classList.remove('theme-synthwave', 'theme-matrix');
+      const found = THEMES.find(t => t.id === themeId);
+      if (found && found.cls) document.body.classList.add(found.cls);
+      const badge = document.getElementById('ui-theme-badge');
+      if (badge && found) badge.textContent = found.name.split(' ')[0];
+    }
+    applyTheme(save.theme);
+
+    /* ================================================================
+       WEB AUDIO API (PENTATONIC SYNTH + CYBER BEAT)
+    ================================================================ */
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = save.sound;
+        // C Major Pentatonic frequencies spanning 2 octaves
+        this.pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      }
+
+      unlock() {
+        if (!this.enabled) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      tone(freq, dur = 0.14, type = 'triangle', vol = 0.18, endFreq = null) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      playComboTap(combo = 0) {
+        const f = this.pentatonic[Math.min(combo, this.pentatonic.length - 1)];
+        this.tone(f, 0.14, 'triangle', 0.2, f * 1.15);
+      }
+
+      playError() {
+        this.tone(175, 0.22, 'sawtooth', 0.15, 85);
+      }
+
+      playSeq(idx) {
+        const notes = [329.63, 392.00, 523.25, 659.25];
+        this.tone(notes[idx % 4], 0.2, 'sine', 0.22);
+      }
+
+      playCyberBeat() {
+        // Kick + hi-hat synth pulse
+        this.tone(125, 0.12, 'sine', 0.22, 42);
+      }
+
+      playFever() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, 0.18, 'triangle', 0.18), i * 65);
+        });
+      }
+
+      playPowerUp() {
+        this.tone(440, 0.25, 'sine', 0.2, 987);
+      }
+    }
+
+    const audio = new AudioEngine();
+
+    /* ================================================================
+       BACKGROUND CANVAS (STARS + 3D SYNTHWAVE PERSPECTIVE GRID)
+    ================================================================ */
+    class BackgroundEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.gridOffset = 0;
+        this.pulse = 0;
+        this.stars = Array.from({ length: 48 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.68,
+          r: 0.8 + Math.random() * 1.8,
+          a: Math.random(),
+          s: 0.008 + Math.random() * 0.015
+        }));
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = rect.width;
+        this.canvas.height = rect.height;
+      }
+
+      triggerPulse(strength = 1) {
+        this.pulse = Math.min(1.2, this.pulse + strength);
+      }
+
+      loop() {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Twinkling Stars
+        this.stars.forEach(s => {
+          s.a += s.s;
+          const alpha = 0.2 + Math.abs(Math.sin(s.a)) * 0.8;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.fill();
+        });
+
+        // 3D Synthwave Perspective Grid at bottom 36%
+        const horizonY = h * 0.64;
+        this.gridOffset = (this.gridOffset + 0.012 + this.pulse * 0.025) % 1;
+        this.pulse *= 0.92;
+
+        const gridCol = getComputedStyle(document.body).getPropertyValue('--grid-color').trim() || 'rgba(0,240,255,0.28)';
+        ctx.save();
+        ctx.strokeStyle = gridCol;
+        ctx.lineWidth = 1 + this.pulse * 1.2;
+
+        // Horizontal perspective lines
+        for (let i = 0; i < 9; i++) {
+          const t = (i + this.gridOffset) / 9;
+          const y = horizonY + (t * t) * (h - horizonY);
+          ctx.globalAlpha = 0.15 + t * (0.55 + this.pulse * 0.35);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Vertical converging perspective lines
+        ctx.globalAlpha = 0.35 + this.pulse * 0.35;
+        const vpX = w / 2;
+        for (let i = -5; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(vpX + i * 18, horizonY);
+          ctx.lineTo(vpX + i * 95, h);
+          ctx.stroke();
+        }
+
+        // Horizon glow line
+        ctx.globalAlpha = 0.55 + this.pulse * 0.45;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.lineTo(w, horizonY);
+        ctx.stroke();
+
+        ctx.restore();
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    /* ================================================================
+       FOREGROUND FX CANVAS (PARTICLES, SHOCKWAVES, FLOATING TEXT)
+    ================================================================ */
+    class FXEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.rings = [];
+        this.texts = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.loop();
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = rect.width;
+        this.canvas.height = rect.height;
+      }
+
+      burst(clientX, clientY, color = '#00f0ff', label = '', count = 16) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        this.rings.push({ x, y, r: 8, color, alpha: 0.95 });
+
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = 2.5 + Math.random() * 4.8;
+          this.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2 + Math.random() * 3.5,
+            color,
+            alpha: 1,
+            decay: 0.024 + Math.random() * 0.02
+          });
+        }
+
+        if (label) {
+          this.texts.push({ x, y: y - 10, text: label, color, alpha: 1, vy: -1.6 });
+        }
+      }
+
+      loop() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        for (let i = this.rings.length - 1; i >= 0; i--) {
+          const r = this.rings[i];
+          r.r += 4.2;
+          r.alpha -= 0.045;
+          if (r.alpha <= 0) { this.rings.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = r.alpha;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.95;
+          p.vy *= 0.95;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) { this.particles.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        for (let i = this.texts.length - 1; i >= 0; i--) {
+          const t = this.texts[i];
+          t.y += t.vy;
+          t.alpha -= 0.025;
+          if (t.alpha <= 0) { this.texts.splice(i, 1); continue; }
+          ctx.font = '800 18px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = t.alpha;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = t.color;
+          ctx.fillText(t.text, t.x, t.y);
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    const bg = new BackgroundEngine(document.getElementById('bg-canvas'));
+    const fx = new FXEngine(document.getElementById('fx-canvas'));
+
+    /* ================================================================
+       GAME STATE & HELPERS
+    ================================================================ */
+    const appFrame = document.getElementById('app-frame');
+    const flashEl = document.getElementById('flash-overlay');
+    const playArea = document.getElementById('play-area');
+    const banner = document.getElementById('instruction-banner');
+
+    const state = {
+      mode: 'reaction',
+      isDaily: false,
+      level: 1,
+      score: 0,
+      lives: 3,
+      timeLeft: 45,
+      combo: 0,
+      maxCombo: 0,
+      hits: 0,
+      attempts: 0,
+      fever: false,
+      slowMoUntil: 0,
+      doubleUntil: 0,
+      shieldActive: false,
+      paused: false,
+      running: false,
+      timerId: null,
+      loopId: null,
+      rafId: null,
+      // Mode specifics
+      targetColor: COLOR_MAP.red,
+      seq: [],
+      seqIdx: 0,
+      seqShowing: false,
+      rushTiles: [],
+      rhythmNotes: [],
+      rhythmLastBeat: 0
+    };
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function vibrate(ms = 22) {
+      if (save.vibrate && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    }
+
+    function flash(color = 'rgba(255,42,75,0.32)') {
+      flashEl.style.background = `radial-gradient(circle, transparent 40%, ${color} 100%)`;
+      flashEl.style.opacity = '1';
+      setTimeout(() => { flashEl.style.opacity = '0'; }, 160);
+    }
+
+    function shake() {
+      appFrame.classList.remove('shake');
+      void appFrame.offsetWidth;
+      appFrame.classList.add('shake');
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${id}`).classList.add('active');
+      if (id === 'home') updateHomeUI();
+    }
+
+    function clearLoops() {
+      clearInterval(state.timerId);
+      clearTimeout(state.loopId);
+      cancelAnimationFrame(state.rafId);
+      state.timerId = null;
+      state.loopId = null;
+      state.rafId = null;
+    }
+
+    function updateHomeUI() {
+      document.getElementById('ui-stars').textContent = save.stars;
+      document.getElementById('ui-player-lv').textContent = save.playerLv;
+      document.getElementById('ui-xp-text').textContent = `${save.xp}/${save.playerLv * 100}`;
+      document.getElementById('ui-xp-bar').style.width = `${Math.min(100, (save.xp / (save.playerLv * 100)) * 100)}%`;
+
+      ['reaction', 'sequence', 'rush', 'rhythm'].forEach(m => {
+        document.getElementById(`lv-${m}`).textContent = save.levels[m];
+        document.getElementById(`best-${m}`).textContent = save.best[m];
+      });
+
+      const dailyDone = save.dailyCompletedDate === todayKey();
+      const badge = document.getElementById('daily-status-badge');
+      badge.textContent = dailyDone ? 'DONE' : 'PLAY';
+      badge.className = dailyDone
+        ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-lime-500/20 border border-lime-400/50 text-lime-300'
+        : 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200';
+
+      // Show shop dot if player can afford a locked theme
+      const canBuyTheme = THEMES.some(t => !save.unlockedThemes.includes(t.id) && save.stars >= t.cost);
+      document.getElementById('shop-badge').style.display = canBuyTheme ? 'block' : 'none';
+    }
+
+    function updatePowerUpUI() {
+      document.getElementById('pu-slowmo-count').textContent = save.powerups.slowmo;
+      document.getElementById('pu-shield-count').textContent = save.powerups.shield;
+      document.getElementById('pu-double-count').textContent = save.powerups.double;
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score;
+      const comboEl = document.getElementById('hud-combo');
+      comboEl.textContent = `x${state.combo}`;
+      comboEl.style.color = state.combo >= 10 ? '#ffd700' : state.combo >= 5 ? '#00f0ff' : '#fff';
+
+      const midLabel = document.getElementById('hud-mid-label');
+      const midVal = document.getElementById('hud-mid-val');
+      if (state.mode === 'sequence') {
+        midLabel.textContent = 'Level';
+        midVal.textContent = state.level;
+      } else {
+        midLabel.textContent = 'Time';
+        midVal.textContent = `${Math.max(0, state.timeLeft)}s`;
+      }
+
+      const livesEl = document.getElementById('hud-lives');
+      const maxLives = state.isDaily ? 1 : 3;
+      livesEl.innerHTML = '';
+      for (let i = 0; i < maxLives; i++) {
+        const span = document.createElement('span');
+        span.textContent = '❤️';
+        span.style.opacity = i < state.lives ? '1' : '0.2';
+        livesEl.appendChild(span);
+      }
+
+      // Fever Meter
+      const pct = Math.min(100, (state.combo / 10) * 100);
+      document.getElementById('fever-bar').style.width = `${pct}%`;
+      const isFever = state.combo >= 10;
+      if (isFever && !state.fever) {
+        state.fever = true;
+        appFrame.classList.add('fever-active');
+        audio.playFever();
+      } else if (!isFever && state.fever) {
+        state.fever = false;
+        appFrame.classList.remove('fever-active');
+      }
+      document.getElementById('fever-label').textContent = state.fever ? '🔥 FEVER x2 ACTIVE!' : 'Fever Meter';
+
+      // Active buffs text
+      const now = Date.now();
+      const buffs = [];
+      if (state.shieldActive) buffs.push('🛡 Shield');
+      if (state.slowMoUntil > now) buffs.push('⏱ Slow-Mo');
+      if (state.doubleUntil > now) buffs.push('✨ 2x');
+      document.getElementById('active-buff-label').textContent = buffs.join(' • ');
+    }
+
+    function addScore(basePts, x, y, color = '#00f0ff', customLabel = '') {
+      state.hits++;
+      state.attempts++;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const mult = (state.fever ? 2 : 1) * (Date.now() < state.doubleUntil ? 2 : 1);
+      const pts = basePts * mult;
+      state.score += pts;
+
+      audio.playComboTap(state.combo);
+      vibrate(15);
+      bg.triggerPulse(0.65);
+
+      const label = customLabel ? `${customLabel} +${pts}` : `+${pts}`;
+      if (x !== undefined && y !== undefined) {
+        fx.burst(x, y, state.fever ? '#ffd700' : color, label, state.fever ? 22 : 14);
+      }
+      updateHUD();
+    }
+
+    function handleMistake(x, y) {
+      if (state.shieldActive) {
+        state.shieldActive = false;
+        audio.playPowerUp();
+        if (x !== undefined && y !== undefined) fx.burst(x, y, '#a239ff', 'SHIELD!', 16);
+        updateHUD();
+        return false;
+      }
+
+      state.attempts++;
+      state.combo = 0;
+      state.lives--;
+      audio.playError();
+      vibrate(75);
+      shake();
+      flash();
+      if (x !== undefined && y !== undefined) fx.burst(x, y, '#ff2a4b', 'MISS!', 12);
+      updateHUD();
+
+      if (state.lives <= 0) {
+        finishGame(false);
+        return true;
+      }
+      return false;
+    }
+
+    function startGame(mode, level = null, isDaily = false) {
+      audio.unlock();
+      clearLoops();
+      state.mode = mode;
+      state.isDaily = isDaily;
+      state.level = level !== null ? level : save.levels[mode];
+      state.score = 0;
+      state.lives = isDaily ? 1 : 3;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.hits = 0;
+      state.attempts = 0;
+      state.fever = false;
+      state.slowMoUntil = 0;
+      state.doubleUntil = 0;
+      state.shieldActive = false;
+      state.paused = false;
+      state.running = true;
+      appFrame.classList.remove('fever-active');
+
+      document.getElementById('modal-pause').classList.remove('active');
+      document.getElementById('powerup-dock').style.display = (mode === 'reaction' || mode === 'rush') ? 'grid' : 'none';
+      playArea.innerHTML = '';
+
+      showScreen('game');
+      updatePowerUpUI();
+
+      if (mode === 'reaction') initReaction();
+      else if (mode === 'sequence') initSequence();
+      else if (mode === 'rush') initRush();
+      else if (mode === 'rhythm') initRhythm();
+
+      updateHUD();
+    }
+
+    function startCountdown(secs) {
+      state.timeLeft = secs;
+      state.timerId = setInterval(() => {
+        if (!state.running || state.paused) return;
+        // Slow-Mo halves countdown tick probability
+        if (Date.now() < state.slowMoUntil && Math.random() < 0.5) return;
+        state.timeLeft--;
+        updateHUD();
+        if (state.timeLeft <= 0) finishGame(true);
+      }, 1000);
+    }
+
+    function finishGame(completed) {
+      if (!state.running) return;
+      state.running = false;
+      clearLoops();
+      appFrame.classList.remove('fever-active');
+
+      const acc = state.attempts > 0 ? Math.round((state.hits / state.attempts) * 100) : 100;
+      let stars = state.score > 0 ? 1 : 0;
+      if (state.score >= 120 || completed) stars = 2;
+      if (state.score >= 260 && acc >= 80) stars = 3;
+
+      let starsEarned = stars * 15;
+      if (state.isDaily && completed && save.dailyCompletedDate !== todayKey()) {
+        save.dailyCompletedDate = todayKey();
+        starsEarned += 50;
+      }
+
+      const xpEarned = Math.max(10, Math.round(state.score / 4));
+      save.stars += starsEarned;
+      save.xp += xpEarned;
+      while (save.xp >= save.playerLv * 100) {
+        save.xp -= save.playerLv * 100;
+        save.playerLv++;
+      }
+
+      const isNewBest = state.score > save.best[state.mode];
+      if (isNewBest) save.best[state.mode] = state.score;
+      if (stars >= 2) save.levels[state.mode] = Math.min(100, save.levels[state.mode] + 1);
+
+      if (state.score > 0) {
+        save.scores.push({ name: 'You', mode: state.mode, score: state.score });
+        save.scores.sort((a, b) => b.score - a.score);
+        save.scores = save.scores.slice(0, 20);
+      }
+      persistSave();
+
+      document.getElementById('res-title').textContent = completed ? 'LEVEL COMPLETE!' : 'GAME OVER';
+      document.getElementById('res-new-best').classList.toggle('hidden', !isNewBest || state.score === 0);
+      document.getElementById('res-score').textContent = state.score;
+      document.getElementById('res-stars-earned').textContent = starsEarned;
+      document.getElementById('res-xp-earned').textContent = xpEarned;
+      document.getElementById('res-accuracy').textContent = acc;
+      document.getElementById('res-combo').textContent = state.maxCombo;
+
+      const starSvgs = document.querySelectorAll('#complete-stars svg');
+      starSvgs.forEach((svg, idx) => {
+        svg.style.opacity = idx < stars ? '1' : '0.2';
+        svg.style.filter = idx < stars ? 'drop-shadow(0 0 12px rgba(255,215,0,0.85))' : 'grayscale(1)';
+      });
+
+      if (stars > 0) audio.playFever();
+      showScreen('complete');
+    }
+
+    /* ================================================================
+       MODE 1: COLOR REACTION (FEVER + SYMBOLS + POWER-UPS)
+    ================================================================ */
+    function initReaction() {
+      startCountdown(state.isDaily ? 30 : 45);
+      const stage = document.createElement('div');
+      stage.className = 'relative w-full h-full max-h-[420px]';
+      playArea.appendChild(stage);
+      renderReactionRound(stage);
+    }
+
+    function renderReactionRound(stage) {
+      if (!state.running) return;
+      stage.innerHTML = '';
+
+      const pool = [...COLOR_LIST].sort(() => Math.random() - 0.5);
+      state.targetColor = pool[Math.floor(Math.random() * pool.length)];
+
+      const symText = save.colorblind ? ` [${state.targetColor.sym}]` : '';
+      banner.innerHTML = `Tap the <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white" style="background:${state.targetColor.hex};box-shadow:0 0 12px ${state.targetColor.glow};">${state.targetColor.name}${symText}</span> circle!`;
+
+      const coords = [[22, 24], [78, 24], [50, 50], [22, 76], [78, 76]];
+      pool.forEach((col, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'reaction-circle text-3xl font-black text-white/95';
+        const isCenter = i === 2;
+        const size = isCenter ? 98 : 84;
+        btn.style.width = `${size}px`;
+        btn.style.height = `${size}px`;
+        btn.style.left = `${coords[i][0]}%`;
+        btn.style.top = `${coords[i][1]}%`;
+        btn.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4), ${col.hex} 68%)`;
+        btn.style.boxShadow = `0 0 26px ${col.glow}, inset 0 0 14px rgba(255,255,255,0.35)`;
+        btn.textContent = save.colorblind ? col.sym : '';
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!state.running || state.paused) return;
+          if (col.id === state.targetColor.id) {
+            addScore(10, e.clientX, e.clientY, col.hex, state.combo >= 9 ? 'FEVER!' : 'PERFECT!');
+            renderReactionRound(stage);
+          } else {
+            handleMistake(e.clientX, e.clientY);
+          }
+        });
+        stage.appendChild(btn);
+      });
+    }
+
+    /* ================================================================
+       MODE 2: LIGHT SEQUENCE
+    ================================================================ */
+    const SEQ_ITEMS = [COLOR_MAP.red, COLOR_MAP.blue, COLOR_MAP.yellow, COLOR_MAP.purple];
+
+    function initSequence() {
+      const dots = document.createElement('div');
+      dots.id = 'seq-dots';
+      dots.className = 'glass-card rounded-xl px-4 py-2.5 flex items-center justify-center gap-2.5 flex-wrap mb-5 w-full min-h-[48px]';
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 gap-4 w-full max-w-[290px]';
+
+      SEQ_ITEMS.forEach((col, idx) => {
+        const pad = document.createElement('button');
+        pad.className = 'seq-pad text-4xl font-bold text-white/90';
+        pad.dataset.idx = idx;
+        pad.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), ${col.hex} 72%)`;
+        pad.style.boxShadow = `0 0 20px ${col.glow}`;
+        pad.textContent = save.colorblind ? col.sym : '';
+
+        pad.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!state.running || state.paused || state.seqShowing) return;
+          flashPad(idx);
+          audio.playSeq(idx);
+          if (idx === state.seq[state.seqIdx]) {
+            const d = dots.children[state.seqIdx];
+            if (d) d.style.opacity = '1';
+            addScore(15, e.clientX, e.clientY, col.hex);
+            state.seqIdx++;
+            if (state.seqIdx >= state.seq.length) {
+              state.level++;
+              banner.textContent = 'Awesome! Next sequence...';
+              state.loopId = setTimeout(() => {
+                state.seq.push(Math.floor(Math.random() * 4));
+                updateHUD();
+                playSeq();
+              }, 750);
+            }
+          } else {
+            const dead = handleMistake(e.clientX, e.clientY);
+            if (!dead) {
+              banner.textContent = 'Watch carefully...';
+              state.loopId = setTimeout(playSeq, 850);
+            }
+          }
+        });
+        grid.appendChild(pad);
+      });
+
+      playArea.appendChild(dots);
+      playArea.appendChild(grid);
+
+      state.seq = [];
+      const len = Math.min(2 + state.level, 5);
+      for (let i = 0; i < len; i++) state.seq.push(Math.floor(Math.random() * 4));
+      playSeq();
+    }
+
+    function flashPad(idx) {
+      const el = playArea.querySelector(`.seq-pad[data-idx="${idx}"]`);
+      if (!el) return;
+      el.classList.add('lit');
+      setTimeout(() => el.classList.remove('lit'), 300);
+    }
+
+    function playSeq() {
+      if (!state.running) return;
+      state.seqShowing = true;
+      state.seqIdx = 0;
+      banner.textContent = 'Watch the light sequence!';
+
+      const dots = document.getElementById('seq-dots');
+      dots.innerHTML = '';
+      state.seq.forEach(s => {
+        const dot = document.createElement('div');
+        dot.className = 'w-5 h-5 rounded-full border border-white/60 transition-all';
+        dot.style.background = SEQ_ITEMS[s].hex;
+        dot.style.opacity = '0.28';
+        dots.appendChild(dot);
+      });
+
+      let i = 0;
+      const stepMs = Math.max(420, 680 - state.level * 18);
+      const step = () => {
+        if (!state.running || state.paused) return;
+        if (i >= state.seq.length) {
+          state.seqShowing = false;
+          banner.textContent = 'Repeat the sequence!';
+          return;
+        }
+        const idx = state.seq[i];
+        flashPad(idx);
+        audio.playSeq(idx);
+        if (dots.children[i]) {
+          dots.children[i].style.opacity = '1';
+          setTimeout(() => { if (dots.children[i]) dots.children[i].style.opacity = '0.28'; }, stepMs * 0.6);
+        }
+        i++;
+        state.loopId = setTimeout(step, stepMs);
+      };
+      state.loopId = setTimeout(step, 450);
+    }
+
+    /* ================================================================
+       MODE 3: NEON RUSH (3x3 TILES)
+    ================================================================ */
+    function initRush() {
+      startCountdown(30);
+      const sym = save.colorblind ? ' [●]' : '';
+      banner.innerHTML = `Tap <span class="px-2 py-0.5 rounded-full bg-lime-500 text-black text-xs font-extrabold">GREEN${sym}</span> • Avoid <span class="px-2 py-0.5 rounded-full bg-red-500 text-white text-xs font-extrabold">RED</span>`;
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-3 gap-2.5 w-full max-w-[330px] glass-card p-3 rounded-2xl';
+      state.rushTiles = [];
+
+      for (let i = 0; i < 9; i++) {
+        const t = document.createElement('button');
+        t.className = 'rush-tile text-3xl font-bold text-white/95';
+        t.dataset.type = 'empty';
+        t.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!state.running || state.paused) return;
+          if (t.dataset.type === 'target') {
+            addScore(10, e.clientX, e.clientY, '#39ff14');
+            setRushTile(t, 'empty');
+          } else if (t.dataset.type === 'danger') {
+            handleMistake(e.clientX, e.clientY);
+          }
+        });
+        grid.appendChild(t);
+        state.rushTiles.push(t);
+      }
+
+      playArea.appendChild(grid);
+      spawnRushWave();
+    }
+
+    function setRushTile(tile, type) {
+      tile.dataset.type = type;
+      tile.classList.remove('target', 'danger');
+      if (type === 'target') {
+        tile.classList.add('target');
+        tile.textContent = save.colorblind ? '●' : '';
+      } else if (type === 'danger') {
+        tile.classList.add('danger');
+        tile.textContent = save.colorblind ? '▲' : '';
+      } else {
+        tile.textContent = '';
+      }
+    }
+
+    function spawnRushWave() {
+      if (!state.running) return;
+      if (!state.paused) {
+        const idxs = [0,1,2,3,4,5,6,7,8].sort(() => Math.random() - 0.5);
+        const gCount = 3;
+        const rCount = 3 + (state.timeLeft < 15 ? 1 : 0);
+        idxs.forEach((tileIdx, i) => {
+          if (i < gCount) setRushTile(state.rushTiles[tileIdx], 'target');
+          else if (i < gCount + rCount) setRushTile(state.rushTiles[tileIdx], 'danger');
+          else setRushTile(state.rushTiles[tileIdx], 'empty');
+        });
+      }
+      const slowMult = Date.now() < state.slowMoUntil ? 1.55 : 1;
+      const ms = Math.max(680, 1250 - (30 - state.timeLeft) * 16) * slowMult;
+      state.loopId = setTimeout(spawnRushWave, ms);
+    }
+
+    /* ================================================================
+       MODE 4: COLOR RHYTHM (CYBER BEAT + VISUALIZER)
+    ================================================================ */
+    function initRhythm() {
+      startCountdown(45);
+      banner.textContent = 'Tap when the glowing ring hits the target!';
+
+      const stage = document.createElement('div');
+      stage.className = 'relative w-full h-full flex items-center justify-center cursor-pointer';
+      stage.innerHTML = `
+        <!-- Side Equalizer Visualizers -->
+        <div id="eq-left" class="absolute left-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 items-start"></div>
+        <div id="eq-right" class="absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 items-end"></div>
+        <!-- Judgement Text -->
+        <div id="rhythm-judge" class="absolute top-6 font-display text-2xl font-black tracking-wider opacity-0 transition-all pointer-events-none"></div>
+        <!-- Target Concentric Ring -->
+        <div class="relative w-28 h-28 rounded-full border-4 border-cyan-400 flex items-center justify-center pointer-events-none"
+             style="box-shadow: 0 0 28px rgba(0,240,255,0.75), inset 0 0 20px rgba(0,240,255,0.35);">
+          <div class="w-14 h-14 rounded-full border-2 border-white/80 bg-gradient-to-br from-cyan-400 to-purple-600"></div>
+        </div>
+      `;
+      playArea.appendChild(stage);
+
+      const eqLeft = document.getElementById('eq-left');
+      const eqRight = document.getElementById('eq-right');
+      const eqBars = [];
+      for (let i = 0; i < 10; i++) {
+        const b1 = document.createElement('div');
+        const b2 = document.createElement('div');
+        b1.className = 'rhythm-eq-bar bg-gradient-to-r from-cyan-400 to-pink-500';
+        b2.className = 'rhythm-eq-bar bg-gradient-to-l from-cyan-400 to-pink-500';
+        b1.style.height = '6px';
+        b2.style.height = '6px';
+        eqLeft.appendChild(b1);
+        eqRight.appendChild(b2);
+        eqBars.push(b1, b2);
+      }
+
+      const judgeEl = document.getElementById('rhythm-judge');
+      let jTimer = null;
+      const showJudge = (txt, col) => {
+        judgeEl.textContent = txt;
+        judgeEl.style.color = col;
+        judgeEl.style.textShadow = `0 0 16px ${col}`;
+        judgeEl.style.opacity = '1';
+        clearTimeout(jTimer);
+        jTimer = setTimeout(() => { judgeEl.style.opacity = '0'; }, 380);
+      };
+
+      state.rhythmNotes = [];
+      state.rhythmLastBeat = 0;
+      const targetR = 56;
+      const palette = ['#ffd700', '#ff2e93', '#00f0ff', '#39ff14'];
+      let cIdx = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!state.running || state.paused || state.rhythmNotes.length === 0) return;
+
+        let bestIdx = 0, minDiff = Infinity;
+        state.rhythmNotes.forEach((n, i) => {
+          const d = Math.abs(n.r - targetR);
+          if (d < minDiff) { minDiff = d; bestIdx = i; }
+        });
+
+        const note = state.rhythmNotes[bestIdx];
+        if (minDiff <= 15) {
+          addScore(30, e.clientX, e.clientY, '#ffd700', 'PERFECT!');
+          showJudge('PERFECT!', '#ffd700');
+          note.el.remove();
+          state.rhythmNotes.splice(bestIdx, 1);
+        } else if (minDiff <= 28) {
+          addScore(20, e.clientX, e.clientY, '#39ff14', 'GREAT!');
+          showJudge('GREAT!', '#39ff14');
+          note.el.remove();
+          state.rhythmNotes.splice(bestIdx, 1);
+        } else if (minDiff <= 42) {
+          addScore(10, e.clientX, e.clientY, '#00f0ff', 'GOOD');
+          showJudge('GOOD', '#00f0ff');
+          note.el.remove();
+          state.rhythmNotes.splice(bestIdx, 1);
+        } else {
+          showJudge('MISS!', '#ff2a4b');
+          handleMistake(e.clientX, e.clientY);
+        }
+      });
+
+      const tick = (now) => {
+        if (!state.running) return;
+        if (!state.paused) {
+          // Spawn beat ring
+          if (now - state.rhythmLastBeat > 1050) {
+            state.rhythmLastBeat = now;
+            const col = palette[cIdx++ % palette.length];
+            const el = document.createElement('div');
+            el.className = 'rhythm-ring';
+            el.style.borderColor = col;
+            el.style.boxShadow = `0 0 18px ${col}`;
+            stage.appendChild(el);
+            state.rhythmNotes.push({ el, r: 155, col });
+            audio.playCyberBeat();
+            bg.triggerPulse(0.75);
+
+            // Pulse equalizer bars on beat
+            eqBars.forEach(b => {
+              b.style.height = `${8 + Math.random() * 24}px`;
+            });
+          } else {
+            eqBars.forEach(b => {
+              const cur = parseFloat(b.style.height) || 6;
+              b.style.height = `${Math.max(6, cur * 0.94)}px`;
+            });
+          }
+
+          for (let i = state.rhythmNotes.length - 1; i >= 0; i--) {
+            const n = state.rhythmNotes[i];
+            n.r -= 1.85;
+            n.el.style.width = `${n.r * 2}px`;
+            n.el.style.height = `${n.r * 2}px`;
+            if (n.r < 22) {
+              n.el.remove();
+              state.rhythmNotes.splice(i, 1);
+              showJudge('MISS!', '#ff2a4b');
+              handleMistake();
+            }
+          }
+        }
+        state.rafId = requestAnimationFrame(tick);
+      };
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    /* ================================================================
+       SHOP & HIGH SCORES RENDERING
+    ================================================================ */
+    function renderShop() {
+      document.getElementById('shop-stars').textContent = save.stars;
+
+      const themesEl = document.getElementById('shop-themes-list');
+      themesEl.innerHTML = '';
+      THEMES.forEach(t => {
+        const owned = save.unlockedThemes.includes(t.id);
+        const equipped = save.theme === t.id;
+        const row = document.createElement('div');
+        row.className = 'glass-card rounded-xl p-3 flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg border border-white/40" style="background:${t.preview};"></div>
+            <div>
+              <div class="text-sm font-bold">${t.name}</div>
+              <div class="text-[11px] text-white/60">${owned ? (equipped ? 'Equipped' : 'Owned') : `⭐ ${t.cost}`}</div>
+            </div>
+          </div>
+          <button class="tap-btn px-3 py-1.5 rounded-lg text-xs font-bold ${equipped ? 'bg-lime-500/25 text-lime-300 border border-lime-400/50' : owned ? 'bg-cyan-500 text-black' : 'bg-amber-500/30 text-amber-200 border border-amber-400/50'}">
+            ${equipped ? 'Active' : owned ? 'Equip' : 'Unlock'}
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          if (owned) {
+            save.theme = t.id;
+            applyTheme(t.id);
+            persistSave();
+            renderShop();
+          } else if (save.stars >= t.cost) {
+            save.stars -= t.cost;
+            save.unlockedThemes.push(t.id);
+            save.theme = t.id;
+            applyTheme(t.id);
+            audio.playPowerUp();
+            persistSave();
+            renderShop();
+            updateHomeUI();
+          }
+        });
+        themesEl.appendChild(row);
+      });
+
+      const puList = [
+        { id: 'slowmo', name: 'Slow-Mo (3s)', icon: '⏱', cost: 40 },
+        { id: 'shield', name: 'Shield (1 Hit)', icon: '🛡', cost: 50 },
+        { id: 'double', name: '2x Score (8s)', icon: '✨', cost: 60 }
+      ];
+      const puEl = document.getElementById('shop-powerups-list');
+      puEl.innerHTML = '';
+      puList.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'glass-card rounded-xl p-3 flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="text-xl">${p.icon}</div>
+            <div>
+              <div class="text-sm font-bold">${p.name}</div>
+              <div class="text-[11px] text-white/60">Owned: x${save.powerups[p.id]} • ⭐ ${p.cost}</div>
+            </div>
+          </div>
+          <button class="tap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-500/35 border border-purple-400/50 text-purple-100">
+            Buy +1
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          if (save.stars >= p.cost) {
+            save.stars -= p.cost;
+            save.powerups[p.id]++;
+            audio.playPowerUp();
+            persistSave();
+            renderShop();
+            updatePowerUpUI();
+            updateHomeUI();
+          }
+        });
+        puEl.appendChild(row);
+      });
+    }
+
+    function renderScores(filter = 'all') {
+      const list = document.getElementById('scores-list');
+      list.innerHTML = '';
+      const arr = filter === 'all' ? save.scores : save.scores.filter(s => s.mode === filter);
+      if (arr.length === 0) {
+        list.innerHTML = '<div class="text-center text-white/50 text-sm py-8">No scores yet!</div>';
+        return;
+      }
+      arr.slice(0, 10).forEach((e, i) => {
+        const medal = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+        const row = document.createElement('div');
+        row.className = 'glass-card rounded-xl px-3.5 py-2.5 flex items-center justify-between';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="font-display text-sm font-bold w-7 text-center">${medal}</span>
+            <div>
+              <div class="text-sm font-bold">${e.name}</div>
+              <div class="text-[10px] uppercase text-white/50">${e.mode}</div>
+            </div>
+          </div>
+          <span class="font-display text-base font-bold text-amber-300">${e.score}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    /* ================================================================
+       EVENT BINDINGS
+    ================================================================ */
+    document.querySelectorAll('.mode-card').forEach(c => {
+      c.addEventListener('click', () => startGame(c.dataset.mode));
+    });
+
+    document.getElementById('btn-daily').addEventListener('click', () => {
+      startGame('reaction', save.levels.reaction + 1, true);
+    });
+
+    // Power-up activation
+    document.getElementById('pu-slowmo').addEventListener('click', () => {
+      if (!state.running || state.paused || save.powerups.slowmo <= 0) return;
+      save.powerups.slowmo--;
+      state.slowMoUntil = Date.now() + 3000;
+      audio.playPowerUp();
+      persistSave();
+      updatePowerUpUI();
+      updateHUD();
+    });
+    document.getElementById('pu-shield').addEventListener('click', () => {
+      if (!state.running || state.paused || state.shieldActive || save.powerups.shield <= 0) return;
+      save.powerups.shield--;
+      state.shieldActive = true;
+      audio.playPowerUp();
+      persistSave();
+      updatePowerUpUI();
+      updateHUD();
+    });
+    document.getElementById('pu-double').addEventListener('click', () => {
+      if (!state.running || state.paused || save.powerups.double <= 0) return;
+      save.powerups.double--;
+      state.doubleUntil = Date.now() + 8000;
+      audio.playPowerUp();
+      persistSave();
+      updatePowerUpUI();
+      updateHUD();
+    });
+
+    // Pause controls
+    document.getElementById('btn-pause').addEventListener('click', () => {
+      if (!state.running) return;
+      state.paused = true;
+      document.getElementById('modal-pause').classList.add('active');
+    });
+    document.getElementById('btn-pause-resume').addEventListener('click', () => {
+      state.paused = false;
+      document.getElementById('modal-pause').classList.remove('active');
+    });
+    document.getElementById('btn-pause-restart').addEventListener('click', () => startGame(state.mode, state.level, state.isDaily));
+    document.getElementById('btn-pause-home').addEventListener('click', () => {
+      state.running = false;
+      clearLoops();
+      document.getElementById('modal-pause').classList.remove('active');
+      showScreen('home');
+    });
+
+    // Results screen buttons
+    document.getElementById('btn-res-next').addEventListener('click', () => startGame(state.mode, state.level + 1, false));
+    document.getElementById('btn-res-replay').addEventListener('click', () => startGame(state.mode, state.level, state.isDaily));
+    document.getElementById('btn-res-home').addEventListener('click', () => showScreen('home'));
+    document.getElementById('btn-res-shop').addEventListener('click', () => {
+      renderShop();
+      document.getElementById('modal-shop').classList.add('active');
+    });
+
+    // Bottom Navigation
+    document.getElementById('btn-nav-shop').addEventListener('click', () => {
+      renderShop();
+      document.getElementById('modal-shop').classList.add('active');
+    });
+    document.getElementById('btn-shop-close').addEventListener('click', () => {
+      document.getElementById('modal-shop').classList.remove('active');
+    });
+
+    document.getElementById('btn-nav-scores').addEventListener('click', () => {
+      renderScores('all');
+      document.getElementById('modal-scores').classList.add('active');
+    });
+    document.getElementById('btn-scores-close').addEventListener('click', () => {
+      document.getElementById('modal-scores').classList.remove('active');
+    });
+    document.querySelectorAll('.score-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.score-tab').forEach(t => {
+          t.className = 'score-tab px-3 py-1 rounded-full text-xs font-bold glass-card shrink-0';
+        });
+        tab.className = 'score-tab px-3 py-1 rounded-full text-xs font-bold bg-cyan-500 text-black shrink-0';
+        renderScores(tab.dataset.filter);
+      });
+    });
+
+    // Settings
+    const tSound = document.getElementById('toggle-sound');
+    const tVib = document.getElementById('toggle-vibrate');
+    const tCb = document.getElementById('toggle-colorblind');
+    tSound.classList.toggle('on', save.sound);
+    tVib.classList.toggle('on', save.vibrate);
+    tCb.classList.toggle('on', save.colorblind);
+
+    document.getElementById('btn-nav-settings').addEventListener('click', () => {
+      document.getElementById('modal-settings').classList.add('active');
+    });
+    document.getElementById('btn-settings-close').addEventListener('click', () => {
+      document.getElementById('modal-settings').classList.remove('active');
+    });
+    tSound.addEventListener('click', () => {
+      save.sound = !save.sound;
+      audio.enabled = save.sound;
+      tSound.classList.toggle('on', save.sound);
+      persistSave();
+    });
+    tVib.addEventListener('click', () => {
+      save.vibrate = !save.vibrate;
+      tVib.classList.toggle('on', save.vibrate);
+      persistSave();
+    });
+    tCb.addEventListener('click', () => {
+      save.colorblind = !save.colorblind;
+      tCb.classList.toggle('on', save.colorblind);
+      persistSave();
+    });
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      localStorage.removeItem(SAVE_KEY);
+      Object.assign(save, JSON.parse(JSON.stringify(DEFAULT_SAVE)));
+      applyTheme(save.theme);
+      audio.enabled = save.sound;
+      tSound.classList.toggle('on', save.sound);
+      tVib.classList.toggle('on', save.vibrate);
+      tCb.classList.toggle('on', save.colorblind);
+      updateHomeUI();
+      updatePowerUpUI();
+      document.getElementById('modal-settings').classList.remove('active');
+    });
+
+    // Init UI
+    updateHomeUI();
+  </script>
+</body>
+</html>
